@@ -48,4 +48,4 @@ The template also includes a sample line to import common functions from my util
 The challenges
 --------------
 
-1. **[Day 1: Mystery](day01.js)** What will it be?
+1. **[Day 1: Dusty Shed](day01.js)** Multiply the 3 most common and least common IDs for each part respectively
