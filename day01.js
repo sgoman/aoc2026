@@ -20,7 +20,12 @@ const part1 = input => {
 }
 
 const part2 = input => {
-    return solve(true, parseInput(input))
+    const freqs = new Map()
+    input = parseInput(input)
+    for (let i = 0; i < input.length; i++)
+        freqs.set(input[i], (freqs.get(input[i]) || 0) + 1)
+    const best = [...freqs.entries()].toSorted((a, b) => b[1] - a[1])
+    return best.slice(best.length - 3, best.length).reduce((acc, cur) => acc * cur[0], 1)
 }
 
 module.exports = { part1, part2 }
