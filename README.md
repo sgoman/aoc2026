@@ -51,3 +51,4 @@ The challenges
 1. **[Day 1: Dusty Shed](day01.js)** Multiply the 3 most common and least common IDs for each part respectively
 2. **[Day 2: Fulminating Farmland](day02.js)** Make a robot walk a pattern and take the distance covered or optimize the instructions to cover the greatest distance
 3. **[Day 3: Foggy Forest](day03.js)** Count trees forming squares, but not just on the same row and column for part 2
+4. **[Day 4: Perilous Pier](day04.js)** Come up with repeating patterns matching a sample that might include wildcards
