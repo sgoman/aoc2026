@@ -60,8 +60,34 @@ const part1 = input => {
     return score
 }
 
+const minInstructions = barcode => {
+    const known = [...barcode.entries()].filter(f => f[1] != '?')
+
+    for (let n = 1; n <= barcode.length; n++) {
+        const ins = new Map()
+        let valid = true
+
+        for (const [i, c] of known) {
+            const pos = i % n
+
+            if (ins.has(pos) && ins.get(pos) != c) {
+                valid = false
+                break
+            }
+
+            ins.set(pos, c)
+        }
+
+        if (valid) return n
+    }
+
+    return null
+}
+
 const part2 = input => {
-    return solve(true, parseInput(input))
+    const code = input.trim().split("\n").join('').split('')
+
+    return minInstructions(code)
 }
 
 module.exports = { part1, part2 }
