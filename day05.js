@@ -2,70 +2,38 @@
 
 const parseInput = input => input
     .trim()
-    .replace(/\[/g, "")
-    .replace(/\]/g, "")
     .split(' ')
     .map(button => {
         const nums = button.match(/\d/g)?.map(Number)
         const ops = button.match(/\D+/g)
-        if (ops === null) return {label: button, type: "append", cb: (val) => append(nums[0], val)}
-        if (ops[0] === '*') return {label: button, type: "multiply", cb: (val) => multiply(nums[0], val)}
-        if (ops[0] === '/') return {label: button, type: "divide", cb: (val) => divide(nums[0], val)}
-        if (ops[0] === '->') return {label: button, type: "replace", cb: (val) => replace(nums[0], nums[1], val)}
-        if (ops[0] === 'oct') return {label: button, type: "oct", cb: (val) => octal(val)}
-        if (ops[0] === 'bksp') return {label: button, type: "bksp", cb: (val) => bksp(val)}
+        if (ops[0] === '[*')     return (val) => val * nums[0]
+        if (ops[0] === '[/')     return (val) => Math.floor(val / nums[0])
+        if (ops[0] === '[oct]')  return (val) => Number(val.toString(8))
+        if (ops[0] === '[bksp]') return (val) => Math.floor(val / 10)
+        if (ops[1] === '->')     return (val) => Number(("" + val).replaceAll(nums[0], nums[1]))
+        if (ops[1] === ']')      return (val) => val * 10 + nums[0]
     })
 
-const append = (a, val) => val * 10 + a
-const multiply = (a, val) => val * a
-const divide = (a, val) => Math.floor(val / a)
-const replace = (a, b, val) => Number(("" + val).replaceAll(a, b))
-const octal = (val) => Number(val.toString(8))
-const bksp = (val) => Math.floor(val / 10)
-
-function* presses(buttons, max) {
-    for (const a of buttons.filter(b => b.type === 'append' || (b.type === 'replace' && b.label[0] === '0'))) {
-        yield [a]
-        for (const b of buttons) {
-            yield [a, b]
-            for(const c of buttons) yield [a, b, c]
-        }
-    }
-}
-
-const solve = (isPart2, input) => {
-    const buttons = parseInput(input)
-    const vals = new Set([0])
-    console.log({buttons})
-    for (const seq of presses(buttons, 3)) {
-        const res = seq.reduce((acc, {cb}) => cb(acc), 0)
-        console.log({res, pressed: seq.map(s => s.label).join(', ')})
-        vals.add(res)
-    }
-    return [...vals].reduce((acc, cur) => acc + cur, 0)
-}
-
-const part1 = input => {
-    return solve(false, input)
-}
-
-const part2 = input => {
-    const buttons = parseInput(input)
+const solve = (buttons, maxStep, maxVal) => {
     const vals = new Set()
-    console.log({buttons})
+    const q = [[0, 0]]
 
-    const walk = (val, step, maxStep, maxVal) => {
-        if (!vals.has(val) && val < maxVal && step < maxStep) {
-            vals.add(val)
-            for (const b of buttons) {
-                walk(b.cb(val), step + 1, maxStep, maxVal)
+    while (q.length) {
+        const [step, val] = q.shift()
+        for (const b of buttons) {
+            const t = b(val)
+            if (!vals.has(t) && t < maxVal && step < maxStep) {
+                vals.add(t)
+                q.push([step + 1, t])
             }
         }
     }
 
-    walk(0, 0, Infinity, 10000)
-
     return [...vals].reduce((acc, cur) => acc + cur, 0)
 }
+
+const part1 = input => solve(parseInput(input), 3, Infinity)
+
+const part2 = input => solve(parseInput(input), Infinity, 10000)
 
 module.exports = { part1, part2 }
