@@ -8,12 +8,12 @@ const parseInput = input => input
     .map(button => {
         const nums = button.match(/\d/g)?.map(Number)
         const ops = button.match(/\D+/g)
-        if (ops === null) return {type: "append", cb: (val) => append(nums[0], val)}
-        if (ops[0] === '*') return {type: "multiply", cb: (val) => multiply(nums[0], val)}
-        if (ops[0] === '/') return {type: "divide", cb: (val) => divide(nums[0], val)}
-        if (ops[0] === '->') return {type: "replace", cb: (val) => replace(nums[0], nums[1], val)}
-        if (ops[0] === 'oct') return {type: "oct", cb: (val) => octal(val)}
-        if (ops[0] === 'bksp') return {type: "bksp", cb: (val) => bksp(val)}
+        if (ops === null) return {label: button, type: "append", cb: (val) => append(nums[0], val)}
+        if (ops[0] === '*') return {label: button, type: "multiply", cb: (val) => multiply(nums[0], val)}
+        if (ops[0] === '/') return {label: button, type: "divide", cb: (val) => divide(nums[0], val)}
+        if (ops[0] === '->') return {label: button, type: "replace", cb: (val) => replace(nums[0], nums[1], val)}
+        if (ops[0] === 'oct') return {label: button, type: "oct", cb: (val) => octal(val)}
+        if (ops[0] === 'bksp') return {label: button, type: "bksp", cb: (val) => bksp(val)}
     })
 
 const append = (a, val) => val * 10 + a
@@ -24,7 +24,7 @@ const octal = (val) => Number(val.toString(8))
 const bksp = (val) => Math.floor(val / 10)
 
 function* presses(buttons, max) {
-    for (const a of buttons.filter(b => b.type === 'append')) {
+    for (const a of buttons.filter(b => b.type === 'append' || (b.type === 'replace' && b.label[0] === '0'))) {
         yield [a]
         for (const b of buttons) {
             yield [a, b]
@@ -36,7 +36,12 @@ function* presses(buttons, max) {
 const solve = (isPart2, input) => {
     const buttons = parseInput(input)
     const vals = new Set([0])
-    for (const seq of presses(buttons, 3)) vals.add(seq.reduce((acc, {cb}) => cb(acc), 0))
+    console.log({buttons})
+    for (const seq of presses(buttons, 3)) {
+        const res = seq.reduce((acc, {cb}) => cb(acc), 0)
+        console.log({res, pressed: seq.map(s => s.label).join(', ')})
+        vals.add(res)
+    }
     return [...vals].reduce((acc, cur) => acc + cur, 0)
 }
 
