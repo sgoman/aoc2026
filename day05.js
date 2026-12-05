@@ -50,7 +50,22 @@ const part1 = input => {
 }
 
 const part2 = input => {
-    return solve(true, input)
+    const buttons = parseInput(input)
+    const vals = new Set()
+    console.log({buttons})
+
+    const walk = (val, step, maxStep, maxVal) => {
+        if (!vals.has(val) && val < maxVal && step < maxStep) {
+            vals.add(val)
+            for (const b of buttons) {
+                walk(b.cb(val), step + 1, maxStep, maxVal)
+            }
+        }
+    }
+
+    walk(0, 0, Infinity, 10000)
+
+    return [...vals].reduce((acc, cur) => acc + cur, 0)
 }
 
 module.exports = { part1, part2 }
