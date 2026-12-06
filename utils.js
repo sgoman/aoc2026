@@ -29,8 +29,14 @@ const getSurrounding = (grid, row, col, deltas) =>
 // returns a flat map of {row, col, value}
 const gridCells = grid => grid.reduce((cells, line, row) => [...cells, ...line.map((value, col) => { return {row, col, value} })], [])
 
+// flips the columns of a grid, so the first col becomes the last
+const gridFlipCols = grid => grid.map(l => l.reverse())
+
+// flips the rows of a grid, so the first row becomes the last
+const gridFlipRows = grid => grid.reverse()
+
 // "rotates" a two dimenstional array 90° clockwise
-const transpose = grid => grid.reduce((cols, row, r, arr) => 
+const gridTranspose = grid => grid.reduce((cols, row, r, arr) => 
     [ cols, row.map((_, c) => arr.map(l => l[c])) ][+(r == 0)] , [])
 
 // classic rough distance on grids
@@ -274,6 +280,6 @@ const levenstein = (a, b) => a.reduce((acc, c, i) => acc + (1* (c != b[i])), 0)
 const gridToString = grid => grid.map(l => l.join('')).join('\n')
 
 module.exports = { fourWayDeltas, eightWayDeltas, gridInit, gridClone, validCoordForGrid, getSurroundingGridCoords, getSurroundingGridTiles, getSurrounding, gridCells,
-    transpose, manhattan, combineConditionally, permutator, arraySum, arrayProduct, arrayHasIndex, shuffledArray,
+    gridFlipCols, gridFlipRows, gridTranspose, manhattan, combineConditionally, permutator, arraySum, arrayProduct, arrayHasIndex, shuffledArray,
     arrayFrequency, gcd, lcm, cramer2, pairs, range, Heap, levenstein, gridToString, steps
 }
