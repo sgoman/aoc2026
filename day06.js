@@ -18,7 +18,6 @@ const solve = (isPart2, input) => {
 
     const corners = [...nodes.entries()].map(([root, links]) => [root, [...links]]).filter(f => f[1].length == 2)
     const edges = [...nodes.entries()].map(([root, links]) => [root, [...links]]).filter(f => f[1].length == 3)
-    const inners = [...nodes.entries()].map(([root, links]) => [root, [...links]]).filter(f => f[1].length == 4)
     const outers = [...nodes.entries()].map(([root, links]) => [root, [...links]]).filter(f => f[1].length < 4)
     const all = [...nodes.entries()].map(([root, links]) => [root, [...links]])
 
@@ -70,7 +69,6 @@ const solve = (isPart2, input) => {
                 case 1: tmp = gridFlipCols(tmp); break
             }
             const o = orientation(tmp)
-            console.log({rot, flip, o})
             if (o !== false) return o.join(',')
         }
         grid = gridTranspose(grid)
@@ -79,7 +77,6 @@ const solve = (isPart2, input) => {
 
 const orientation = grid => {
     const positions = gridCells(grid).filter(f => [1, 2, 3].includes(f.value)).sort((a, b) => a.value - b.value)
-    console.log({positions})
     const minRow = Math.min(...positions.map(p => p.row))
     const maxRow = Math.max(...positions.map(p => p.row))
     const minCol = Math.min(...positions.map(p => p.col))
@@ -88,7 +85,6 @@ const orientation = grid => {
         && positions[0].row === minRow + 18 && positions[0].col === minCol
         && positions[2].row === maxRow && positions[2].col === minCol + 5
     ) {
-        console.log("ID 2 is correct!")
         const offsetRow = 29 - minRow
         const offsetCol = 59 - maxCol
         const target = gridCells(grid).filter(f => f.value === 2026)[0]
@@ -97,12 +93,8 @@ const orientation = grid => {
     return false
 }
 
-const part1 = input => {
-    return solve(false, parseInput(input))
-}
+const part1 = input => solve(false, parseInput(input))
 
-const part2 = input => {
-    return solve(true, parseInput(input))
-}
+const part2 = input => solve(true, parseInput(input))
 
 module.exports = { part1, part2 }
