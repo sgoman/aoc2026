@@ -53,3 +53,4 @@ The challenges
 3. **[Day 3: Foggy Forest](day03.js)** Count trees forming squares, but not just on the same row and column for part 2
 4. **[Day 4: Perilous Pier](day04.js)** Come up with repeating patterns matching a sample that might include wildcards
 5. **[Day 5: Rhythmic Factory](day05.js)** Another button pushing nightmare... that wasn't so bad in the end
+6. **[Day 6: Obscured Airfield](day06.js)** Build a graph, map to a grid, find center
