@@ -1,176 +1,122 @@
 'use strict'
 
-// const { fourWayDeltas } = require('./utils.js')
+const solve = (spot, input) => {
+    // Lightweight Complex number class to replace Python's built-in complex type
+    class Complex {
+        constructor(re = 0, im = 0) {
+            this.re = re;
+            this.im = im;
+        }
 
-const parseInput = input => input.split('\n').map(l => l.split(' '))
+        static fromString(s) {
+            // Replaces Python's eval(f'complex({s})')
+            // Handles formats like "3+4j", "-1.5-2j", "5j", "4", etc.
+            const clean = s.replace(/\s+/g, '');
+            if (!clean.includes('j')) return new Complex(parseFloat(clean), 0);
+            if (clean === 'j' || clean === '+j') return new Complex(0, 1);
+            if (clean === '-j') return new Complex(0, -1);
 
-const solve = (isPart2, input) => {
-    const known = new Map()
-    let shovel = null
-    let mark = null
+            const match = clean.match(/^([+-]?\d*\.?\d+)?([+-]?\d*\.?\d*)j$/);
+            if (!match) throw new Error(`Invalid complex string: ${s}`);
 
-    const mid = (a, b) => {
-        if (!known.has(a) || !known.has(b)) return null
-        const [ar, ac] = known.get(a)
-        const [br, bc] = known.get(b)
-        return [Math.floor((ar + br) / 2), Math.floor((ac + bc) / 2)]
-    }
+            const re = match[1] ? parseFloat(match[1]) : 0;
+            let imStr = match[2];
+            if (imStr === '' || imStr === '+') imStr = '1';
+            if (imStr === '-') imStr = '-1';
 
-    const turn = (center, point) => {
-        return [center[0] + (center[0] - point[0]), center[1] + (center[1] - point[1])]
-    }
+            return new Complex(re, parseFloat(imStr));
+        }
 
-    const relative = (from, pos) => {
-        if (!known.has(from)) return null
-        const [r, c] = known.get(from)
-        return [r + pos[0], c + pos[1]]
-    }
+        abs() {
+            return Math.hypot(this.re, this.im);
+        }
 
-    const move = (origin, offset) => {
-        return [origin[0] + (offset[0] * -1), origin[1] + (offset[1] * -1)]
-    }
+        sub(other) {
+            return new Complex(this.re - other.re, this.im - other.im);
+        }
 
-    /*
-    console.log("0, 0 turn 5, 0: " + turn([0, 0], [5, 0]))
-    console.log("-5, 0 turn 5, 0: " + turn([-5, 0], [5, 0]))
-    console.log("5, 0 turn 0, 0: " + turn([5, 0], [0, 0]))
-    */
+        mul(other) {
+            return new Complex(
+                this.re * other.re - this.im * other.im,
+                this.re * other.im + this.im * other.re
+            );
+        }
 
+        div(other) {
+            const denom = other.re * other.re + other.im * other.im;
+            return new Complex(
+                (this.re * other.re + this.im * other.im) / denom,
+                (this.im * other.re - this.re * other.im) / denom
+            );
+        }
 
-    console.log({inputSize: input.length})
-    // console.log({blockers: input.filter(f => f.includes('X') || f.includes('SHOVEL')).map(l => l.join(' '))})
-    const defs = input.map(p => p[0])
-    // console.log({noDefinition: input.filter(f => f.includes('and') && (!defs.includes(f[3]) || !defs.includes(f[5]))).map(l => l.join(' '))})
-    const multi = [...defs.reduce((acc, cur) => {
-        acc.set(cur, (acc.get(cur) || 0) + 1)
-        return acc
-    }, new Map()).entries()].filter(([k, v]) => v > 1).sort((a, b) => b[1] - a[1])
-    console.log({multi})
-    const multiKeys = multi.map(m => m[0])
+        toString() {
+            const sign = this.im >= 0 ? '+' : '';
+            return `(${this.re}${sign}${this.im}j)`;
+        }
 
-    const synonyms = input.map(p => [p[0], p.slice(1).join(' ')]).reduce((acc, [k, v]) => {
-        const s = acc.get(v) || []
-        acc.set(v, [...s, k])
-        return acc
-    }, new Map())
-    for (const [k, v] of synonyms.entries()) {
-        if (v.length === 1) synonyms.delete(k)
-    }
-    const synVals = [...synonyms.values()]
-
-    const processSyns = (k, v) => {
-        const containers = synVals.filter(s => s.includes(k)).map(m => m.filter(f => f !== k)[0])
-        for (const c of containers)
-            if (!known.has(c)) known.set(c, v)
-    }
-
-    const update = (k, v) => {
-        known.set(k, v)
-        processSyns(k, v)
-    }
-
-
-    for (let i = input.length - 1; i >= 0; i--) {
-        const parts = input[i]
-        if (parts.includes('at')) {
-            const pos = parts[3].match(/-?\d+/g).map(Number)
-            update(parts[0], pos)
-            input.splice(i, 1)
-        } else if (parts[0] === 'SHOVEL') {
-            if (parts.includes('and')) {
-                shovel = () => mid(parts[3], parts[5])
-            } else {
-                const pos = parts[2].match(/-?\d+/g).map(Number)
-                shovel = () => relative(parts[4], pos)
-            }
-            input.splice(i, 1)
-        } else if (parts[0] === 'X') {
-            console.log(parts.join(' '))
-            if (parts.includes('and')) {
-                mark = () => mid(parts[3], parts[5])
-            } else {
-                const pos = parts[2].match(/-?\d+/g).map(Number)
-                mark = () => relative(parts[4], pos)
-            }
-            input.splice(i, 1)
+        toAocString() {
+            const sign = this.im >= 0 ? ',' : '';
+            return `${this.re}${sign}${this.im}`;
         }
     }
 
-    console.log({synonyms})
-    console.log({inputSize: input.length})
-    console.log(input.filter(f => f.includes('DNNBJ')))
+    const C = (s) => new Complex(...s.split(',').map(Number));
+    const ZERO = new Complex(0, 0);
+    const ONE = new Complex(1, 0);
+    const TWO = new Complex(2, 0);
+    const NEG_ONE = new Complex(-1, 0);
 
-    let changed = true
-    while (changed && ((!isPart2 && shovel() === null) || (isPart2 && mark() === null))) {
-        changed = false
-        for (let i = input.length - 1; i >= 0; i--) {
-            const parts = input[i]
-            if (parts.includes('and')) {
-                let del = false
-                if (known.has(parts[3]) && known.has(parts[5])) {
-                    update(parts[0], mid(parts[3], parts[5]))
-                    del = true
-                } else if (known.has(parts[0]) && known.has(parts[5])) {
-                    update(parts[3], turn(parts[0], parts[5]))
-                    del = true
-                } else if (known.has(parts[0]) && known.has(parts[3])) {
-                    update(parts[5], turn(parts[0], parts[3]))
-                    del = true
-                }
-                if (del) {
-                    changed = true
-                    input.splice(i, 1)
-                }
-            } else {
-                const pos = parts[2].match(/-?\d+/g).map(Number)
+    function parse(line) {
+        const parts = line.trim().split(/\s+/);
+        switch (parts.length) {
+            case 4: { // at: a, _, _, c
+                const [a, , , c] = parts;
+                return { '': C(c), [a]: ONE };
+            }
+            case 5: { // from: a, _, c, _, b
+                const [a, , c, , b] = parts;
+                return { '': C(c), [a]: ONE, [b]: NEG_ONE };
+            }
+            case 6: { // between: a, _, _, b, _, c
+                const [a, , , b, , c] = parts;
+                return { '': ZERO, [a]: TWO, [b]: NEG_ONE, [c]: NEG_ONE };
+            }
+            default:
+                throw new Error(`Unexpected line format: ${line}`);
+        }
+    }
 
-                if (known.has(parts[0])) {
-                    update(parts[4], move(parts[0], pos))
-                    changed = true
-                    input.splice(i, 1)
-                } else {
-                    const res = relative(parts[4], pos)
-                    if (res !== null) {
-                        update(parts[0], res)
-                        changed = true
-                        input.splice(i, 1)
+    // Read file and parse equations
+    const lines = input.split(/\r?\n/);
+    const eqs = lines.map(parse);
+
+    // Gauss-Jordan elimination
+    const rows = {};
+    for (const r of eqs) {
+        const p = Object.keys(r).find((k) => k !== '' && r[k].abs() > 1e-9);
+        if (p) {
+            const c = r[p];
+            for (const k of Object.keys(r)) {
+                r[k] = r[k].div(c);
+            }
+            for (const o of eqs) {
+                const f = o[p] || ZERO;
+                if (o !== r && f.abs() > 1e-9) {
+                    for (const k of Object.keys(r)) {
+                        o[k] = (o[k] || ZERO).sub(f.mul(r[k]));
                     }
                 }
             }
-        }
-
-        if (!changed) console.log("FOUND NO FURTHER MATCHES! Rows remaining: " + input.length)
-    }
-
-    if (!isPart2) {
-        // console.log("Input size remaining: " + input.length)
-        return shovel().join(',')
-    }
-
-    // console.log({input})
-    // console.log({between: input.filter(f => f.includes('between')).map(l => l.join(' '))})
-    /*
-    const q = ['DNNBJ']
-    while (q.length) {
-        const t = q.shift()
-        if (!known.has(t)) {
-            console.log(t + " is unknown")
-        }
-        if (!defs.includes(t)) {
-            console.log(t + " is not in defs")
+            rows[p] = r;
         }
     }
-    */
 
-    return mark().join(',')
+    return rows[spot][''].toAocString()
 }
 
-const part1 = input => {
-    return solve(false, parseInput(input))
-}
+const part1 = input => solve('SHOVEL', input)
 
-const part2 = input => {
-    return solve(true, parseInput(input))
-}
+const part2 = input => solve('X', input)
 
 module.exports = { part1, part2 }
