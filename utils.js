@@ -164,6 +164,66 @@ const cramer2 = (ax, ay, bx, by, tx, ty) => {
     return [(tx * by - ty * bx) / d, (ty * ax - tx * ay) / d]
 }
 
+class Complex {
+    constructor(re = 0, im = 0) {
+        this.re = re;
+        this.im = im;
+    }
+
+    static fromString(s) {
+        // Replaces Python's eval(f'complex({s})')
+        // Handles formats like "3+4j", "-1.5-2j", "5j", "4", etc.
+        const clean = s.replace(/\s+/g, '');
+        if (!clean.includes('j')) return new Complex(parseFloat(clean), 0);
+        if (clean === 'j' || clean === '+j') return new Complex(0, 1);
+        if (clean === '-j') return new Complex(0, -1);
+
+        const match = clean.match(/^([+-]?\d*\.?\d+)?([+-]?\d*\.?\d*)j$/);
+        if (!match) throw new Error(`Invalid complex string: ${s}`);
+
+        const re = match[1] ? parseFloat(match[1]) : 0;
+        let imStr = match[2];
+        if (imStr === '' || imStr === '+') imStr = '1';
+        if (imStr === '-') imStr = '-1';
+
+        return new Complex(re, parseFloat(imStr));
+    }
+
+    abs() {
+        return Math.hypot(this.re, this.im);
+    }
+
+    sub(other) {
+        return new Complex(this.re - other.re, this.im - other.im);
+    }
+
+    mul(other) {
+        return new Complex(
+            this.re * other.re - this.im * other.im,
+            this.re * other.im + this.im * other.re
+        );
+    }
+
+    div(other) {
+        const denom = other.re * other.re + other.im * other.im;
+        return new Complex(
+            (this.re * other.re + this.im * other.im) / denom,
+            (this.im * other.re - this.re * other.im) / denom
+        );
+    }
+
+    toString() {
+        const sign = this.im >= 0 ? '+' : '';
+        return `(${this.re}${sign}${this.im}j)`;
+    }
+
+    // returns simplevalues, concatenated by a comma if needed instead of the more convoluted output of regular toString
+    toAocString() {
+        const sign = this.im >= 0 ? ',' : '';
+        return `${this.re}${sign}${this.im}`;
+    }
+}
+
 // builds all possible pairs of all entries of a list (without mirrors, simpler and faster for this edge-case than combineConditionally)
 const pairs = (arr) => arr.map( (v, i) => arr.slice(i + 1).map(w => [v, w]) ).flat()
 
@@ -299,5 +359,5 @@ const gridToString = grid => grid.map(l => l.join('')).join('\n')
 
 module.exports = { fourWayDeltas, eightWayDeltas, gridInit, gridClone, validCoordForGrid, getSurroundingGridCoords, getSurroundingGridTiles, getSurrounding, gridCells,
     gridFlipCols, gridFlipRows, gridTranspose, manhattan, combineConditionally, permutator, arraySum, arrayProduct, arrayHasIndex, shuffledArray,
-    arrayFrequency, gcd, lcm, cramer2, pairs, range, Heap, levenstein, gridToString, steps
+    arrayFrequency, gcd, lcm, cramer2, Complex, pairs, range, Heap, levenstein, gridToString, steps
 }
