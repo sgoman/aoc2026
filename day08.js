@@ -13,8 +13,37 @@ const parseInput = input => input.split('\n').reduce((acc, line, i) => {
 	return acc
 }, ['', 0, 0])
 
+const calcIndex = (target, len) => {
+	while (true) {
+		if (target < len) return target
+
+		let lo = -1, hi = 1e8
+		while (hi - lo > 1) {
+			const m = Math.floor((lo + hi) / 2)
+			const limit = len + Math.floor(m * (m + 1) / 2) + m
+			if (limit >= target) {
+				hi = m
+			} else {
+				lo = m
+			}
+		}
+		const a = len + Math.floor(hi * (hi + 1) / 2)
+		target = 2 * hi + a - target
+	}
+}
+
 const solve = (isPart2, input) => {
 	let [seed, start, len] = parseInput(input)
+	const l = seed.length
+
+	if (isPart2) start += 100000000000000
+
+	let p = ""
+	for (let r = start - 1; r < start - 1 + len; r++) {
+		p += seed[calcIndex(r, l)]
+	}
+	return p
+
 	const L = start + len
 
 	for (let N = 1; seed.length < L; N++) {
