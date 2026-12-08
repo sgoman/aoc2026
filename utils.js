@@ -273,8 +273,26 @@ class Heap {
 }
 
 //////////////////// STRINGS
-// a simple algo for similarity, only comparing every nth element of a and b
-const levenstein = (a, b) => a.reduce((acc, c, i) => acc + (1* (c != b[i])), 0)
+// distance algo that returns the number of single character edits required to get from string s to string t
+const levenshtein = (s, t) => {
+    if (!s.length) return t.length
+    if (!t.length) return s.length
+    const arr = []
+    for (let i = 0; i <= t.length; i++) {
+        arr[i] = [i]
+        for (let j = 1; j <= s.length; j++) {
+            arr[i][j] =
+                i === 0
+                ? j
+                : Math.min(
+                    arr[i - 1][j] + 1,
+                    arr[i][j - 1] + 1,
+                    arr[i - 1][j - 1] + (s[j - 1] === t[i - 1] ? 0 : 1)
+                )
+        }
+    }
+    return arr[t.length][s.length]
+}
 
 // returns a printable string where all columns of a row are glued together and the rows are joined by new line characters
 const gridToString = grid => grid.map(l => l.join('')).join('\n')
