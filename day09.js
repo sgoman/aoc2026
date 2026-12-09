@@ -60,9 +60,6 @@ const totalPrize = grid => gridCells(grid)
     .reduce((acc, cur) => acc + cur, 0)
 
 const solve = (isPart2, grid) => {
-    console.log(gridToString(grid))
-    console.log({w: grid[0].length, h: grid.length})
-
     let changed = true
 
     while (changed) {
@@ -75,7 +72,6 @@ const solve = (isPart2, grid) => {
                 grid[cell.row][cell.col] = p
             }
         }
-        console.log(gridToString(grid) + "\n")
     }
 
     return totalPrize(grid)
@@ -183,7 +179,6 @@ const fillCircuit = grid => {
 
 const part2 = input => {
     const grid = fillCircuit(parseInput(input.trim()))
-    console.log(gridToString(grid))
     return totalPrize(grid)
 }
 
