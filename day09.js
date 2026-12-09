@@ -1,6 +1,6 @@
 'use strict'
 
-const { fourWayDeltas, getSurrounding, gridCells, gridToString } = require('./utils.js')
+const { fourWayDeltas, gridCells, gridToString } = require('./utils.js')
 
 const parseInput = input => input.split('\n').map(l => l.split(''))
 
@@ -85,8 +85,106 @@ const part1 = input => {
     return solve(false, parseInput(input))
 }
 
+const fillCircuit = grid => {
+    const wires = {'|': 5, '-': 10, 'F': 6, '7': 12, 'L': 3, 'J': 9}
+    const cells = gridCells(grid).filter(cell => cell.value !== '#')
+    const indices = grid.map(row => row.map(() => -1))
+    cells.forEach((cell, i) => { indices[cell.row][cell.col] = i })
+    const neighbours = cells.map(({row, col}) => fourWayDeltas.map(([dr, dc]) =>
+        indices[row + dr]?.[col + dc] ?? -1))
+    const initial = cells.map(({value}) => value === '.' ? Object.values(wires) : [wires[value]])
+
+    const search = domains => {
+        let changed = true
+
+        while (changed) {
+            changed = false
+
+            for (let i = 0; i < cells.length; i++) {
+                const remaining = domains[i].filter(mask => neighbours[i].every((next, direction) => {
+                    const connected = !!(mask & (1 << direction))
+                    return next === -1 ? !connected : domains[next].some(other =>
+                        !!(other & (1 << ((direction + 2) % 4))) === connected)
+                }))
+                if (!remaining.length) return null
+                if (remaining.length !== domains[i].length) changed = true
+                domains[i] = remaining
+            }
+
+            const parent = cells.map((_, i) => i)
+            const sizes = cells.map(() => 1)
+            const root = i => {
+                while (parent[i] !== i) {
+                    parent[i] = parent[parent[i]]
+                    i = parent[i]
+                }
+                return i
+            }
+            const forced = domains.map(domain => domain.reduce((a, b) => a & b))
+
+            for (let i = 0; i < cells.length; i++) {
+                for (const direction of [1, 2]) {
+                    if (!(forced[i] & (1 << direction))) continue
+                    const next = neighbours[i][direction]
+                    const a = root(i), b = root(next)
+                    if (a === b) {
+                        if (sizes[a] < cells.length) return null
+                    } else {
+                        parent[b] = a
+                        sizes[a] += sizes[b]
+                    }
+                }
+            }
+
+            // An optional edge within a forced path would close a premature loop.
+            for (let i = 0; i < cells.length; i++) {
+                if (sizes[root(i)] === cells.length) continue
+                const remaining = domains[i].filter(mask => neighbours[i].every((next, direction) =>
+                    next === -1 || !(mask & (1 << direction)) ||
+                    (forced[i] & (1 << direction)) || root(i) !== root(next)))
+                if (!remaining.length) return null
+                if (remaining.length !== domains[i].length) changed = true
+                domains[i] = remaining
+            }
+        }
+
+        const reached = new Set([0])
+        for (const i of reached) {
+            neighbours[i].forEach((next, direction) => {
+                if (next !== -1 && domains[i].some(mask => mask & (1 << direction))) reached.add(next)
+            })
+        }
+        if (reached.size !== cells.length) return null
+
+        let choice = -1
+        for (let i = 0; i < cells.length; i++) {
+            if (domains[i].length > 1 && (choice === -1 || domains[i].length < domains[choice].length)) {
+                choice = i
+            }
+        }
+        if (choice === -1) return domains
+
+        for (const mask of domains[choice]) {
+            const branch = domains.slice()
+            branch[choice] = [mask]
+            const result = search(branch)
+            if (result) return result
+        }
+        return null
+    }
+
+    const result = cells.length ? search(initial) : null
+    if (!result) throw new Error('No single connected circuit fills the grid')
+    cells.forEach(({row, col}, i) => {
+        grid[row][col] = Object.keys(wires).find(wire => wires[wire] === result[i][0])
+    })
+    return grid
+}
+
 const part2 = input => {
-    return solve(true, parseInput(input))
+    const grid = fillCircuit(parseInput(input.trim()))
+    console.log(gridToString(grid))
+    return totalPrize(grid)
 }
 
 module.exports = { part1, part2 }
