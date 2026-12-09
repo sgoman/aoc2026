@@ -56,3 +56,4 @@ The challenges
 6. **[Day 6: Obscured Airfield](day06.js)** Build a graph, map to a grid, find center
 7. **[Day 7: Lava Flows](day07.js)** Hunt down locations from known ones
 8. **[Day 8: Word Pass](day08.js)** Generating passwords by algorithm
+9. **[Day 9: Peaceful Parlor](day9.js)** Deduce a wire schematic from a damaged sample and calculate the cost to print

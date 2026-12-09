@@ -359,5 +359,5 @@ const gridToString = grid => grid.map(l => l.join('')).join('\n')
 
 module.exports = { fourWayDeltas, eightWayDeltas, gridInit, gridClone, validCoordForGrid, getSurroundingGridCoords, getSurroundingGridTiles, getSurrounding, gridCells,
     gridFlipCols, gridFlipRows, gridTranspose, manhattan, combineConditionally, permutator, arraySum, arrayProduct, arrayHasIndex, shuffledArray,
-    arrayFrequency, gcd, lcm, cramer2, Complex, pairs, range, Heap, levenstein, gridToString, steps
+    arrayFrequency, gcd, lcm, cramer2, Complex, pairs, range, Heap, levenshtein, gridToString, steps
 }
