@@ -58,3 +58,4 @@ The challenges
 8. **[Day 8: Word Pass](day08.js)** Generating passwords by algorithm
 9. **[Day 9: Peaceful Parlor](day9.js)** Deduce a wire schematic from a damaged sample and calculate the cost to print
 10. **[Day 10: Icy Expanse](day10.js)** Maze walking robots to shelters
+11. **[Day 11: Sprawling Warehouse](day11.js)** Running a fantasy console
